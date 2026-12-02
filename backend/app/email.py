@@ -51,5 +51,8 @@ def send_email(*, to: str, subject: str, body: str) -> None:
             if username and pw:
                 smtp.login(username, pw)
             smtp.send_message(message)
-    except (OSError, smtplib.SMTPException):
+    except (OSError, smtplib.SMTPException, ValueError):
+        # ValueError also covers a misconfigured SMTP_PORT (e.g. a non-numeric or
+        # placeholder value): a bad setting must never turn into a 500 for the caller
+        # any more than an unreachable provider does.
         logger.exception("could not send email to %s", to)
