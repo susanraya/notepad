@@ -29,3 +29,8 @@ WEAK_PASSWORD = ApiError(
     "Password must be at least 10 characters and include an uppercase letter, "
     "a lowercase letter, a number and a symbol.",
 )
+
+VERIFICATION_TOKEN_INVALID = ApiError(
+    HTTPStatus.BAD_REQUEST,
+    "This verification link is invalid, expired, or already used. Request a new one.",
+)

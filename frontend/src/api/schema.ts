@@ -55,6 +55,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Email
+         * @description Marks the account verified from the link token (AC-005); refuses an expired or
+         *     already-used token (AC-006, NFR-004).
+         */
+        post: operations["verify_email_auth_verify_email_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/resend-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend Verification
+         * @description Sends a fresh verification email, with the same response whether or not the
+         *     address has an account or is already verified (AC-006): telling the caller
+         *     otherwise would let anyone probe the user list.
+         */
+        post: operations["resend_verification_auth_resend_verification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -133,6 +176,28 @@ export interface components {
              */
             message: string;
         };
+        /**
+         * ResendVerificationRequest
+         * @description The address to send a fresh verification link to (AC-006).
+         */
+        ResendVerificationRequest: {
+            /** Email */
+            email: string;
+        };
+        /**
+         * ResendVerificationResponse
+         * @description Always the same shape, whether or not the address has an account (AC-006).
+         *
+         *     Telling the caller whether the address exists would let anyone probe the user
+         *     list, so the response never varies with the account's state.
+         */
+        ResendVerificationResponse: {
+            /**
+             * Message
+             * @default If an account with that email exists, a verification email has been sent.
+             */
+            message: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -141,6 +206,27 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * VerifyEmailRequest
+         * @description The token carried by the link sent in the verification email (AC-005, AC-006).
+         */
+        VerifyEmailRequest: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * VerifyEmailResponse
+         * @description Confirms the account is now verified and usable (AC-005).
+         */
+        VerifyEmailResponse: {
+            /** Email */
+            email: string;
+            /**
+             * Message
+             * @default Your email is verified. You can now sign in.
+             */
+            message: string;
         };
     };
     responses: never;
@@ -239,6 +325,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    verify_email_auth_verify_email_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyEmailResponse"];
+                };
+            };
+            /** @description This verification link is invalid, expired, or already used. Request a new one. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_verification_auth_resend_verification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResendVerificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

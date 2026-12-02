@@ -115,4 +115,4 @@ def test_send_verification_email_does_not_raise() -> None:
         role="user",
         email_verified=False,
     )
-    send_verification_email(user)
+    send_verification_email(user, "some-token")

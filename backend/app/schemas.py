@@ -14,6 +14,13 @@ from app.api_model import ApiModel
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def _validated_email(value: str) -> str:
+    value = value.strip()
+    if not _EMAIL_RE.match(value):
+        raise ValueError("Enter a valid email address.")
+    return value
+
+
 class StubResponse(ApiModel):
     """What a generated route returns until someone implements it.
 
@@ -51,10 +58,7 @@ class RegisterRequest(ApiModel):
     @field_validator("email")
     @classmethod
     def _well_formed(cls, value: str) -> str:
-        value = value.strip()
-        if not _EMAIL_RE.match(value):
-            raise ValueError("Enter a valid email address.")
-        return value
+        return _validated_email(value)
 
 
 class RegisterResponse(ApiModel):
@@ -63,3 +67,37 @@ class RegisterResponse(ApiModel):
     id: str
     email: str
     message: str = "Account created. Check your email to verify it before you sign in."
+
+
+class VerifyEmailRequest(ApiModel):
+    """The token carried by the link sent in the verification email (AC-005, AC-006)."""
+
+    token: str
+
+
+class VerifyEmailResponse(ApiModel):
+    """Confirms the account is now verified and usable (AC-005)."""
+
+    email: str
+    message: str = "Your email is verified. You can now sign in."
+
+
+class ResendVerificationRequest(ApiModel):
+    """The address to send a fresh verification link to (AC-006)."""
+
+    email: str
+
+    @field_validator("email")
+    @classmethod
+    def _well_formed(cls, value: str) -> str:
+        return _validated_email(value)
+
+
+class ResendVerificationResponse(ApiModel):
+    """Always the same shape, whether or not the address has an account (AC-006).
+
+    Telling the caller whether the address exists would let anyone probe the user
+    list, so the response never varies with the account's state.
+    """
+
+    message: str = "If an account with that email exists, a verification email has been sent."
