@@ -103,6 +103,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password-reset/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Password Reset
+         * @description Sends a reset link, with the same response whether or not the address has an
+         *     account (AC-010, NFR-003): telling the caller otherwise would let anyone probe
+         *     the user list.
+         */
+        post: operations["request_password_reset_auth_password_reset_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Password Reset
+         * @description Sets the new password from the link token (AC-011); refuses an expired or
+         *     already-used token, offering a new one (AC-012, NFR-004).
+         */
+        post: operations["confirm_password_reset_auth_password_reset_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -152,6 +195,51 @@ export interface components {
         LoginResponse: {
             /** Token */
             token: string;
+        };
+        /**
+         * PasswordResetConfirmRequest
+         * @description The token carried by the reset link, and the new password to set (AC-011, AC-012).
+         */
+        PasswordResetConfirmRequest: {
+            /** Token */
+            token: string;
+            /** Password */
+            password: string;
+        };
+        /**
+         * PasswordResetConfirmResponse
+         * @description Confirms the password was updated and can be used to sign in (AC-011).
+         */
+        PasswordResetConfirmResponse: {
+            /** Email */
+            email: string;
+            /**
+             * Message
+             * @default Your password has been reset. You can now sign in with your new password.
+             */
+            message: string;
+        };
+        /**
+         * PasswordResetRequest
+         * @description The address to send a password reset link to (AC-010).
+         */
+        PasswordResetRequest: {
+            /** Email */
+            email: string;
+        };
+        /**
+         * PasswordResetRequestResponse
+         * @description Always the same shape, whether or not the address has an account (AC-010, NFR-003).
+         *
+         *     Telling the caller whether the address exists would let anyone probe the user
+         *     list, so the response never varies with the account's state.
+         */
+        PasswordResetRequestResponse: {
+            /**
+             * Message
+             * @default If an account with that email exists, a password reset email has been sent.
+             */
+            message: string;
         };
         /**
          * RegisterRequest
@@ -417,6 +505,77 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    request_password_reset_auth_password_reset_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordResetRequestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_password_reset_auth_password_reset_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordResetConfirmResponse"];
+                };
+            };
+            /** @description This password reset link is invalid, expired, or already used. Request a new one. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number and a symbol. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

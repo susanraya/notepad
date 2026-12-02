@@ -204,6 +204,86 @@
         }
       }
     },
+    "/auth/password-reset/request": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Request Password Reset",
+        "description": "Sends a reset link, with the same response whether or not the address has an\naccount (AC-010, NFR-003): telling the caller otherwise would let anyone probe\nthe user list.",
+        "operationId": "request_password_reset_auth_password_reset_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetRequestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-reset/confirm": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Confirm Password Reset",
+        "description": "Sets the new password from the link token (AC-011); refuses an expired or\nalready-used token, offering a new one (AC-012, NFR-004).",
+        "operationId": "confirm_password_reset_auth_password_reset_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordResetConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "This password reset link is invalid, expired, or already used. Request a new one."
+          },
+          "422": {
+            "description": "Password must be at least 10 characters and include an uppercase letter, a lowercase letter, a number and a symbol."
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -296,6 +376,70 @@
           "token"
         ],
         "title": "LoginResponse"
+      },
+      "PasswordResetConfirmRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "title": "PasswordResetConfirmRequest",
+        "description": "The token carried by the reset link, and the new password to set (AC-011, AC-012)."
+      },
+      "PasswordResetConfirmResponse": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Your password has been reset. You can now sign in with your new password."
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetConfirmResponse",
+        "description": "Confirms the password was updated and can be used to sign in (AC-011)."
+      },
+      "PasswordResetRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetRequest",
+        "description": "The address to send a password reset link to (AC-010)."
+      },
+      "PasswordResetRequestResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "If an account with that email exists, a password reset email has been sent."
+          }
+        },
+        "type": "object",
+        "title": "PasswordResetRequestResponse",
+        "description": "Always the same shape, whether or not the address has an account (AC-010, NFR-003).\n\nTelling the caller whether the address exists would let anyone probe the user\nlist, so the response never varies with the account's state."
       },
       "RegisterRequest": {
         "properties": {

@@ -44,3 +44,8 @@ EMAIL_NOT_VERIFIED = ApiError(
     HTTPStatus.FORBIDDEN,
     "Verify your email before signing in. You can request a new verification email.",
 )
+
+PASSWORD_RESET_TOKEN_INVALID = ApiError(
+    HTTPStatus.BAD_REQUEST,
+    "This password reset link is invalid, expired, or already used. Request a new one.",
+)

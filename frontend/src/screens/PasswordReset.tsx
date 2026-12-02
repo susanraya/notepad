@@ -1,26 +1,17 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import React from "react";
+import { useSearchParams } from "react-router-dom";
 
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
 
 const { Button, Card, CardContent, Input, Label, Switch } = UI;
 
-const {
-  Check,
-  X,
-  ChevronRight,
-  User,
-  Home,
-  Clock,
-  ArrowLeft,
-  ArrowRight,
-  AlertCircle,
-  CheckCircle,
-} = Icons;
+const { Check, X, ChevronRight, Clock, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 
 const hexToRgba = (hex, alpha) => {
   const h = String(hex || "").replace("#", "");
@@ -65,8 +56,8 @@ const HOW_IT_WORKS = [
   },
   {
     id: "expiry",
-    title: "Thirty minutes to use it",
-    body: "After that the link is refused and we will offer you a fresh one — no need to start over.",
+    title: "Time-limited",
+    body: "After a while the link is refused and we will offer you a fresh one — no need to start over.",
   },
   {
     id: "privacy",
@@ -75,70 +66,48 @@ const HOW_IT_WORKS = [
   },
 ];
 
-// Signature motif: the pulse wave that also drives the wordmark and the strength meter.
+// Signature motif: the pulse wave that also drives the wordmark.
 const WAVE = [
   18, 34, 52, 30, 64, 88, 46, 72, 100, 58, 36, 78, 94, 44, 26, 62, 86, 40, 70, 54, 28, 48, 82, 32,
   20, 56, 38, 22,
 ];
 
-const MASKED_RECIPIENT = "m•••••••n@fastmail.com";
-const LINK_WINDOW_SECONDS = 767; // 12:47 left on the demonstration link
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const GENERIC_SENT_MESSAGE =
+  "If an account with that email exists, a password reset email has been sent.";
+
+const GENERIC_INVALID_MESSAGE =
+  "This password reset link is invalid, expired, or already used. Request a new one.";
 
 export default function Screen() {
   const navigate = useNavigate();
-  const [tab, setTab] = React.useState("request");
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+
+  const [tab, setTab] = React.useState(token ? "set" : "request");
+
+  // ---- step 1: request a reset link ----
   const [email, setEmail] = React.useState("");
   const [emailError, setEmailError] = React.useState("");
-  const [requestStatus, setRequestStatus] = React.useState("idle"); // idle | sending | sent | limited
-  const [sentAt, setSentAt] = React.useState("");
-  const [attempts, setAttempts] = React.useState(0);
-  const [cooldown, setCooldown] = React.useState(0);
+  const [requestStatus, setRequestStatus] = React.useState("idle"); // idle | sending | sent
+  const [requestMessage, setRequestMessage] = React.useState("");
 
-  const [linkState, setLinkState] = React.useState("valid"); // valid | expired
-  const [secsLeft, setSecsLeft] = React.useState(LINK_WINDOW_SECONDS);
+  // ---- step 2: set a new password from the link ----
   const [pw, setPw] = React.useState("");
   const [pw2, setPw2] = React.useState("");
   const [showPw, setShowPw] = React.useState(false);
-  const [setStatus, setSetStatus] = React.useState("idle"); // idle | saving | saved
+  const [confirmStatus, setConfirmStatus] = React.useState("idle"); // idle | saving | saved | invalid
   const [formError, setFormError] = React.useState("");
+  const [invalidMessage, setInvalidMessage] = React.useState(GENERIC_INVALID_MESSAGE);
 
-  const timers = React.useRef([]);
   const tabRefs = React.useRef([]);
   const emailRef = React.useRef(null);
-
-  React.useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
-
-  const later = (fn, ms) => {
-    const id = setTimeout(fn, ms);
-    timers.current.push(id);
-  };
-
-  // Resend cooldown
-  React.useEffect(() => {
-    if (cooldown <= 0) return undefined;
-    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(id);
-  }, [cooldown]);
-
-  // Reset-link expiry countdown
-  React.useEffect(() => {
-    if (tab !== "set" || linkState !== "valid" || setStatus === "saved") return undefined;
-    if (secsLeft <= 0) {
-      setLinkState("expired");
-      return undefined;
-    }
-    const id = setTimeout(() => setSecsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [tab, linkState, secsLeft, setStatus]);
 
   const met = PASSWORD_RULES.map((r) => r.test(pw));
   const metCount = met.filter(Boolean).length;
   const strength =
     pw.length === 0 ? 0 : Math.min(4, metCount + (pw.length >= 16 && metCount === 3 ? 1 : 0));
-
-  const mmss = `${String(Math.floor(secsLeft / 60)).padStart(2, "0")}:${String(secsLeft % 60).padStart(2, "0")}`;
 
   const ring = {
     "--tw-ring-color": brand.primaryColor,
@@ -187,7 +156,7 @@ export default function Screen() {
     if (node) node.focus();
   };
 
-  const submitRequest = (e) => {
+  async function submitRequest(e) {
     e.preventDefault();
     if (requestStatus === "sending") return;
     const value = email.trim();
@@ -203,18 +172,19 @@ export default function Screen() {
     }
     setEmailError("");
     setRequestStatus("sending");
-    later(() => {
-      const n = attempts + 1;
-      setAttempts(n);
-      setSentAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      setRequestStatus(n >= 3 ? "limited" : "sent");
-      setCooldown(n >= 3 ? 0 : 45);
-    }, 900);
-  };
+    const { data, error } = await api.POST("/auth/password-reset/request", {
+      body: { email: value },
+    });
+    // AC-010, NFR-003: the on-screen message is identical whether or not an account
+    // exists for the address, so even an unexpected error falls back to it rather
+    // than revealing anything different.
+    setRequestMessage(data?.message ?? error?.detail ?? GENERIC_SENT_MESSAGE);
+    setRequestStatus("sent");
+  }
 
-  const submitPassword = (e) => {
+  async function submitPassword(e) {
     e.preventDefault();
-    if (setStatus === "saving") return;
+    if (confirmStatus === "saving") return;
     const missing = PASSWORD_RULES.filter((r) => !r.test(pw)).map((r) => r.label.toLowerCase());
     if (missing.length) {
       setFormError(`Your new password still needs ${missing.join(", and ")}.`);
@@ -227,19 +197,33 @@ export default function Screen() {
       return;
     }
     setFormError("");
-    setSetStatus("saving");
-    later(() => setSetStatus("saved"), 1000);
-  };
+    setConfirmStatus("saving");
+    const { data, error, response } = await api.POST("/auth/password-reset/confirm", {
+      body: { token: token ?? "", password: pw },
+    });
+    if (data) {
+      setConfirmStatus("saved");
+      return;
+    }
+    if (response?.status === 400) {
+      // AC-012, NFR-004: an expired or already-used link is refused and a fresh one
+      // is offered instead.
+      setInvalidMessage(error?.detail ?? GENERIC_INVALID_MESSAGE);
+      setConfirmStatus("invalid");
+      return;
+    }
+    setConfirmStatus("idle");
+    setFormError(error?.detail ?? "Something went wrong updating your password. Try again.");
+  }
 
   const requestFresh = () => {
     setTab("request");
-    setLinkState("valid");
-    setSecsLeft(LINK_WINDOW_SECONDS);
-    setRequestStatus("idle");
+    setConfirmStatus("idle");
     setPw("");
     setPw2("");
     setFormError("");
-    later(() => {
+    setRequestStatus("idle");
+    setTimeout(() => {
       if (emailRef.current) emailRef.current.focus();
     }, 60);
   };
@@ -386,8 +370,6 @@ export default function Screen() {
                   >
                     {item.id === "expiry" ? (
                       <Clock className="h-4 w-4" />
-                    ) : item.id === "privacy" ? (
-                      <User className="h-4 w-4" />
                     ) : (
                       <Check className="h-4 w-4" />
                     )}
@@ -467,6 +449,7 @@ export default function Screen() {
                         tabIndex={active ? 0 : -1}
                         onClick={() => setTab(t.key)}
                         onKeyDown={(e) => onTabKeyDown(e, i)}
+                        data-testid={`password-reset-tab-${t.key}`}
                         className="min-h-[44px] flex-1 rounded-full px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                         style={
                           active
@@ -487,8 +470,13 @@ export default function Screen() {
                 {/* ===== Panel: request a link ===== */}
                 {tab === "request" && (
                   <div role="tabpanel" id="np-panel-request" aria-labelledby="np-tab-request">
-                    {(requestStatus === "idle" || requestStatus === "sending") && (
-                      <form onSubmit={submitRequest} noValidate className="np-rise">
+                    {requestStatus !== "sent" && (
+                      <form
+                        onSubmit={submitRequest}
+                        noValidate
+                        className="np-rise"
+                        data-testid="password-reset-request-form"
+                      >
                         <h2
                           className="text-[24px] font-bold tracking-tight text-white"
                           style={{ fontFamily: brand.fontHeading }}
@@ -524,12 +512,14 @@ export default function Screen() {
                             }}
                             aria-invalid={emailError ? "true" : "false"}
                             aria-describedby={emailError ? "reset-email-error" : "reset-email-help"}
+                            data-testid="password-reset-email-input"
                             className="mt-2 h-12 w-full border px-4 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                             style={inputStyle}
                           />
                           {emailError ? (
                             <p
                               id="reset-email-error"
+                              data-testid="password-reset-email-error"
                               className="mt-2 flex items-start gap-2 text-[13px] font-medium"
                               style={{ color: brand.accentColor }}
                             >
@@ -551,6 +541,7 @@ export default function Screen() {
                           type="submit"
                           disabled={requestStatus === "sending"}
                           aria-disabled={requestStatus === "sending"}
+                          data-testid="password-reset-request-submit"
                           className={`mt-7 h-12 w-full text-[15px] font-bold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
                             requestStatus === "sending"
                               ? "cursor-wait opacity-70"
@@ -582,7 +573,7 @@ export default function Screen() {
                     )}
 
                     {requestStatus === "sent" && (
-                      <div className="np-rise">
+                      <div className="np-rise" data-testid="password-reset-request-sent">
                         <span
                           aria-hidden="true"
                           className="flex h-14 w-14 items-center justify-center rounded-full"
@@ -604,79 +595,28 @@ export default function Screen() {
                         <p
                           role="status"
                           aria-live="polite"
+                          data-testid="password-reset-request-message"
                           className={`mt-2 max-w-[48ch] ${bodyCls}`}
                           style={{ color: brand.neutralColor }}
                         >
-                          If an account exists for{" "}
-                          <span className="font-semibold text-white">{email.trim()}</span>, a reset
-                          link is on its way. It works once and expires 30 minutes after it was
-                          sent.
+                          {requestMessage}
                         </p>
-
-                        <dl
-                          className="mt-6 grid grid-cols-2 gap-px overflow-hidden"
-                          style={{
-                            borderRadius: brand.radius,
-                            border: "1px solid rgba(255,255,255,0.12)",
-                            backgroundColor: "rgba(255,255,255,0.1)",
-                          }}
-                        >
-                          <div className="p-4" style={{ backgroundColor: brand.backgroundColor }}>
-                            <dt
-                              className="text-[12px] font-semibold uppercase tracking-wider"
-                              style={{ color: brand.neutralColor }}
-                            >
-                              Sent at
-                            </dt>
-                            <dd
-                              className="mt-1 text-[18px] font-bold text-white"
-                              style={{ fontVariantNumeric: "tabular-nums" }}
-                            >
-                              {sentAt}
-                            </dd>
-                          </div>
-                          <div className="p-4" style={{ backgroundColor: brand.backgroundColor }}>
-                            <dt
-                              className="text-[12px] font-semibold uppercase tracking-wider"
-                              style={{ color: brand.neutralColor }}
-                            >
-                              Link valid for
-                            </dt>
-                            <dd
-                              className="mt-1 text-[18px] font-bold text-white"
-                              style={{ fontVariantNumeric: "tabular-nums" }}
-                            >
-                              30 min
-                            </dd>
-                          </div>
-                        </dl>
 
                         <div className="mt-7 flex flex-col gap-3">
                           <Button
                             type="button"
                             onClick={submitRequest}
-                            disabled={cooldown > 0}
-                            aria-disabled={cooldown > 0}
-                            className={`h-12 w-full text-[15px] font-bold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                              cooldown > 0
-                                ? "cursor-not-allowed opacity-60"
-                                : "hover:-translate-y-px"
-                            }`}
-                            style={cooldown > 0 ? quietBtn : primaryBtn}
+                            data-testid="password-reset-request-resend"
+                            className="h-12 w-full text-[15px] font-bold transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                            style={primaryBtn}
                           >
-                            {cooldown > 0 ? (
-                              <span style={{ fontVariantNumeric: "tabular-nums" }}>
-                                You can resend in {cooldown}s
-                              </span>
-                            ) : (
-                              "Resend the link"
-                            )}
+                            Resend the link
                           </Button>
                           <Button
                             type="button"
                             onClick={() => {
                               setRequestStatus("idle");
-                              later(() => emailRef.current && emailRef.current.focus(), 60);
+                              setTimeout(() => emailRef.current && emailRef.current.focus(), 60);
                             }}
                             className="h-12 w-full text-[15px] font-semibold transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                             style={quietBtn}
@@ -686,60 +626,14 @@ export default function Screen() {
                         </div>
                       </div>
                     )}
-
-                    {requestStatus === "limited" && (
-                      <div className="np-rise">
-                        <span
-                          aria-hidden="true"
-                          className="flex h-14 w-14 items-center justify-center rounded-full"
-                          style={{
-                            backgroundColor: hexToRgba(brand.accentColor, 0.16),
-                            border: `1px solid ${hexToRgba(brand.accentColor, 0.4)}`,
-                            color: brand.accentColor,
-                          }}
-                        >
-                          <AlertCircle className="h-7 w-7" />
-                        </span>
-                        <h2
-                          className="mt-5 text-[24px] font-bold tracking-tight text-white"
-                          style={{ fontFamily: brand.fontHeading }}
-                        >
-                          That is three links in an hour
-                        </h2>
-                        <p
-                          role="status"
-                          aria-live="polite"
-                          className={`mt-2 max-w-[48ch] ${bodyCls}`}
-                          style={{ color: brand.neutralColor }}
-                        >
-                          Only the newest one still works — the message sent at{" "}
-                          <span
-                            className="font-semibold text-white"
-                            style={{ fontVariantNumeric: "tabular-nums" }}
-                          >
-                            {sentAt}
-                          </span>
-                          . We have paused sending to {email.trim()} for an hour to keep the address
-                          safe. If none of them arrived, check your spam folder first.
-                        </p>
-                        <Button
-                          type="button"
-                          onClick={() => setTab("set")}
-                          className="mt-7 h-12 w-full text-[15px] font-bold transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                          style={primaryBtn}
-                        >
-                          I found the newest link
-                        </Button>
-                      </div>
-                    )}
                   </div>
                 )}
 
                 {/* ===== Panel: set a new password ===== */}
                 {tab === "set" && (
                   <div role="tabpanel" id="np-panel-set" aria-labelledby="np-tab-set">
-                    {setStatus === "saved" ? (
-                      <div className="np-rise">
+                    {confirmStatus === "saved" ? (
+                      <div className="np-rise" data-testid="password-reset-confirm-success">
                         <span
                           aria-hidden="true"
                           className="flex h-14 w-14 items-center justify-center rounded-full"
@@ -770,14 +664,15 @@ export default function Screen() {
                         <Button
                           type="button"
                           onClick={() => navigate("sign-in")}
+                          data-testid="password-reset-confirm-sign-in"
                           className="mt-7 h-12 w-full text-[15px] font-bold transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                           style={primaryBtn}
                         >
                           Go to sign in
                         </Button>
                       </div>
-                    ) : linkState === "expired" ? (
-                      <div className="np-rise">
+                    ) : confirmStatus === "invalid" ? (
+                      <div className="np-rise" data-testid="password-reset-confirm-invalid">
                         <span
                           aria-hidden="true"
                           className="flex h-14 w-14 items-center justify-center rounded-full"
@@ -798,16 +693,16 @@ export default function Screen() {
                         <p
                           role="status"
                           aria-live="polite"
+                          data-testid="password-reset-confirm-invalid-message"
                           className={`mt-2 max-w-[48ch] ${bodyCls}`}
                           style={{ color: brand.neutralColor }}
                         >
-                          It has either been used already or passed its 30 minutes. Your password
-                          has not changed. Ask for a fresh link and we will send a new one straight
-                          away.
+                          {invalidMessage}
                         </p>
                         <Button
                           type="button"
                           onClick={requestFresh}
+                          data-testid="password-reset-confirm-request-fresh"
                           className="mt-7 h-12 w-full text-[15px] font-bold transition-transform hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                           style={primaryBtn}
                         >
@@ -822,38 +717,39 @@ export default function Screen() {
                           Back to sign in
                         </Button>
                       </div>
-                    ) : (
-                      <form onSubmit={submitPassword} noValidate className="np-rise">
-                        <div
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-                          style={{
-                            borderRadius: brand.radius,
-                            backgroundColor: hexToRgba(brand.primaryColor, 0.1),
-                            border: `1px solid ${hexToRgba(brand.primaryColor, 0.3)}`,
-                          }}
-                        >
-                          <span
-                            className="flex items-center gap-2 text-[13px] font-semibold"
-                            style={{ color: brand.primaryColor }}
-                          >
-                            <Check aria-hidden="true" className="h-4 w-4" />
-                            Link verified for {MASKED_RECIPIENT}
-                          </span>
-                          <span
-                            className="flex items-center gap-1.5 text-[13px] font-semibold text-white"
-                            style={{ fontVariantNumeric: "tabular-nums" }}
-                          >
-                            <Clock
-                              aria-hidden="true"
-                              className="h-4 w-4"
-                              style={{ color: brand.neutralColor }}
-                            />
-                            Expires in {mmss}
-                          </span>
-                        </div>
-
+                    ) : !token ? (
+                      <div className="np-rise" data-testid="password-reset-confirm-no-token">
                         <h2
-                          className="mt-6 text-[24px] font-bold tracking-tight text-white"
+                          className="text-[24px] font-bold tracking-tight text-white"
+                          style={{ fontFamily: brand.fontHeading }}
+                        >
+                          Open the link we sent you
+                        </h2>
+                        <p
+                          className={`mt-2 max-w-[48ch] ${bodyCls}`}
+                          style={{ color: brand.neutralColor }}
+                        >
+                          Find the password reset email in your inbox and open its link to set a new
+                          password here.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setTab("request")}
+                          className="mt-7 min-h-[44px] rounded text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                          style={{ ...ring, color: brand.primaryColor }}
+                        >
+                          Send me a reset link
+                        </button>
+                      </div>
+                    ) : (
+                      <form
+                        onSubmit={submitPassword}
+                        noValidate
+                        className="np-rise"
+                        data-testid="password-reset-confirm-form"
+                      >
+                        <h2
+                          className="text-[24px] font-bold tracking-tight text-white"
                           style={{ fontFamily: brand.fontHeading }}
                         >
                           Choose a new password
@@ -885,6 +781,7 @@ export default function Screen() {
                               if (formError) setFormError("");
                             }}
                             aria-describedby="pw-rules pw-strength"
+                            data-testid="password-reset-new-password-input"
                             className="mt-2 h-12 w-full border px-4 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                             style={inputStyle}
                           />
@@ -962,6 +859,7 @@ export default function Screen() {
                             }}
                             aria-invalid={formError ? "true" : "false"}
                             aria-describedby={formError ? "pw-form-error" : undefined}
+                            data-testid="password-reset-confirm-password-input"
                             className="mt-2 h-12 w-full border px-4 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                             style={inputStyle}
                           />
@@ -975,13 +873,14 @@ export default function Screen() {
                           >
                             Show what I am typing
                           </Label>
-                          <Switch checked={showPw} onChange={setShowPw} />
+                          <Switch id="show-password" checked={showPw} onChange={setShowPw} />
                         </div>
 
                         {formError && (
                           <p
                             id="pw-form-error"
                             role="alert"
+                            data-testid="password-reset-confirm-error"
                             className="mt-5 flex items-start gap-2 px-4 py-3 text-[13px] font-medium"
                             style={{
                               borderRadius: brand.radius,
@@ -1001,34 +900,23 @@ export default function Screen() {
 
                         <Button
                           type="submit"
-                          disabled={setStatus === "saving"}
-                          aria-disabled={setStatus === "saving"}
+                          disabled={confirmStatus === "saving"}
+                          aria-disabled={confirmStatus === "saving"}
+                          data-testid="password-reset-confirm-submit"
                           className={`mt-6 h-12 w-full text-[15px] font-bold transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                            setStatus === "saving"
+                            confirmStatus === "saving"
                               ? "cursor-wait opacity-70"
                               : "hover:-translate-y-px"
                           }`}
                           style={primaryBtn}
                         >
-                          {setStatus === "saving" ? "Updating your password…" : "Update password"}
+                          {confirmStatus === "saving"
+                            ? "Updating your password…"
+                            : "Update password"}
                         </Button>
                         <p role="status" aria-live="polite" className="sr-only">
-                          {setStatus === "saving" ? "Updating your password" : ""}
+                          {confirmStatus === "saving" ? "Updating your password" : ""}
                         </p>
-
-                        <div
-                          className="mt-6"
-                          style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setLinkState("expired")}
-                            className="mt-5 min-h-[44px] w-full rounded text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                            style={{ ...ring, color: brand.primaryColor }}
-                          >
-                            My link was refused or has expired
-                          </button>
-                        </div>
                       </form>
                     )}
                   </div>

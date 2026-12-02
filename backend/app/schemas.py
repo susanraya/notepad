@@ -101,3 +101,38 @@ class ResendVerificationResponse(ApiModel):
     """
 
     message: str = "If an account with that email exists, a verification email has been sent."
+
+
+class PasswordResetRequest(ApiModel):
+    """The address to send a password reset link to (AC-010)."""
+
+    email: str
+
+    @field_validator("email")
+    @classmethod
+    def _well_formed(cls, value: str) -> str:
+        return _validated_email(value)
+
+
+class PasswordResetRequestResponse(ApiModel):
+    """Always the same shape, whether or not the address has an account (AC-010, NFR-003).
+
+    Telling the caller whether the address exists would let anyone probe the user
+    list, so the response never varies with the account's state.
+    """
+
+    message: str = "If an account with that email exists, a password reset email has been sent."
+
+
+class PasswordResetConfirmRequest(ApiModel):
+    """The token carried by the reset link, and the new password to set (AC-011, AC-012)."""
+
+    token: str
+    password: str
+
+
+class PasswordResetConfirmResponse(ApiModel):
+    """Confirms the password was updated and can be used to sign in (AC-011)."""
+
+    email: str
+    message: str = "Your password has been reset. You can now sign in with your new password."
