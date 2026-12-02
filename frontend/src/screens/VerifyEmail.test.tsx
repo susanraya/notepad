@@ -125,4 +125,32 @@ describe("VerifyEmail screen", () => {
     expect(screen.getByTestId("verify-email-resend-submit")).toBeInTheDocument();
     expect(api.POST).not.toHaveBeenCalled();
   });
+
+  it("[AC-009] offers the resend-verification action when reached from the unverified sign-in message", async () => {
+    // Sign In links here (no token in the URL) after a login attempt is told to verify first.
+    renderAt("/verify-email");
+
+    expect(screen.getByTestId("verify-email-no-token")).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    const email = `pending-${crypto.randomUUID()}@example.com`;
+    vi.mocked(api.POST).mockResolvedValue({
+      data: {
+        message: "If an account with that email exists, a verification email has been sent.",
+      },
+      error: undefined,
+      response: { ok: true, status: 200 },
+    });
+
+    await user.type(screen.getByTestId("verify-email-address-input"), email);
+    await user.click(screen.getByTestId("verify-email-resend-submit"));
+
+    await waitFor(() => expect(screen.getByTestId("verify-email-resend-sent")).toBeInTheDocument());
+    expect(api.POST).toHaveBeenCalledWith("/auth/resend-verification", {
+      body: { email },
+    });
+    expect(
+      screen.getByText("If an account with that email exists, a verification email has been sent."),
+    ).toBeInTheDocument();
+  });
 });

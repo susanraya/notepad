@@ -5,6 +5,8 @@ import React from "react";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { setSessionToken } from "@/lib/api";
 
 const { Check } = Icons;
 
@@ -13,14 +15,17 @@ const SCREEN = "Sign In";
 // Why a returning user lands here: their session reached its inactivity expiry,
 // or they opened a notes page while signed out.
 const SESSION_NOTICE = "Session expired";
-const KNOWN_ACCOUNT = "susan.raya@quorq.ai";
+const GENERIC_FAILURE_MESSAGE =
+  "That email and password don’t match an account. Check both and try again.";
 const mix = (colour, percent) => `color-mix(in srgb, ${colour} ${percent}%, transparent)`;
 
 export default function Screen() {
   const navigate = useNavigate();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [status, setStatus] = React.useState(null);
+  // idle | submitting | error | unverified
+  const [phase, setPhase] = React.useState("idle");
+  const [message, setMessage] = React.useState("");
   const glass = {
     backgroundColor: "rgba(255,255,255,0.07)",
     border: "1px solid rgba(255,255,255,0.14)",
@@ -28,18 +33,27 @@ export default function Screen() {
   };
   const glow = `0 20px 60px -10px ${mix(brand.primaryColor, 70)}`;
 
-  const signIn = (e) => {
+  function signIn(e) {
     e.preventDefault();
-    if (email.trim().toLowerCase() === KNOWN_ACCOUNT && password.length > 0) {
-      setStatus({ tone: "success", message: `Signed in as ${email.trim()}. Opening your notes…` });
-      navigate("notes");
-    } else {
-      setStatus({
-        tone: "error",
-        message: "That email and password don’t match an account. Check both and try again.",
+    if (phase === "submitting") return;
+    setPhase("submitting");
+    api
+      .POST("/auth/login", { body: { email: email.trim(), password } })
+      .then(({ data, error, response }) => {
+        if (data) {
+          setSessionToken(data.token);
+          navigate("notes");
+          return;
+        }
+        if (response?.status === 403) {
+          setMessage(error?.detail ?? "Verify your email before signing in.");
+          setPhase("unverified");
+          return;
+        }
+        setMessage(error?.detail ?? GENERIC_FAILURE_MESSAGE);
+        setPhase("error");
       });
-    }
-  };
+  }
 
   return (
     <div
@@ -82,18 +96,39 @@ export default function Screen() {
         <p className="mt-2 text-sm text-white/65">
           Your notes are private to your account. Sign in to pick up where you left off.
         </p>
-        {status && status.tone === "success" ? (
-          <p
-            role="status"
+        {phase === "unverified" ? (
+          <div
+            data-testid="sign-in-unverified"
+            role="alert"
             className="mt-8 p-4 text-sm font-semibold"
             style={{ ...glass, boxShadow: glow }}
           >
-            {status.message}
-          </p>
+            <div className="flex items-start gap-3">
+              <Icons.AlertCircle
+                aria-hidden
+                className="mt-0.5 h-4 w-4 shrink-0"
+                style={{ color: brand.accentColor }}
+              />
+              <span>{message}</span>
+            </div>
+            <button
+              type="button"
+              data-testid="sign-in-resend-verification"
+              onClick={() => navigate("verify-email")}
+              className="mt-4 h-11 w-full text-sm font-bold text-white transition-transform hover:scale-[1.02]"
+              style={{
+                background: `linear-gradient(90deg, ${brand.primaryColor}, ${brand.accentColor})`,
+                borderRadius: brand.radius,
+              }}
+            >
+              Resend verification email
+            </button>
+          </div>
         ) : (
           <form className="mt-8 space-y-4" onSubmit={signIn}>
-            {status && status.tone === "error" ? (
+            {phase === "error" ? (
               <div
+                data-testid="sign-in-error"
                 role="alert"
                 className="flex items-start gap-3 p-4 text-sm font-semibold"
                 style={{ ...glass, borderColor: mix(brand.accentColor, 55), color: "#fff" }}
@@ -103,7 +138,7 @@ export default function Screen() {
                   className="mt-0.5 h-4 w-4 shrink-0"
                   style={{ color: brand.accentColor }}
                 />
-                <span>{status.message}</span>
+                <span>{message}</span>
               </div>
             ) : null}
             <label htmlFor="tech-email" className="sr-only">
@@ -111,6 +146,7 @@ export default function Screen() {
             </label>
             <input
               id="tech-email"
+              data-testid="sign-in-email-input"
               type="email"
               required
               placeholder="Email address"
@@ -124,6 +160,7 @@ export default function Screen() {
             </label>
             <input
               id="tech-password"
+              data-testid="sign-in-password-input"
               type="password"
               required
               placeholder="Password"
@@ -134,14 +171,18 @@ export default function Screen() {
             />
             <button
               type="submit"
+              data-testid="sign-in-submit"
+              disabled={phase === "submitting"}
               className="h-12 w-full text-sm font-bold text-white transition-transform hover:scale-[1.02]"
               style={{
                 background: `linear-gradient(90deg, ${brand.primaryColor}, ${brand.accentColor})`,
                 borderRadius: brand.radius,
                 boxShadow: glow,
+                opacity: phase === "submitting" ? 0.6 : 1,
+                cursor: phase === "submitting" ? "not-allowed" : "pointer",
               }}
             >
-              Sign in →
+              {phase === "submitting" ? "Signing in…" : "Sign in →"}
             </button>
           </form>
         )}

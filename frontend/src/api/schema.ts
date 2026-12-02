@@ -13,7 +13,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login */
+        /**
+         * Login
+         * @description Signs the user in (AC-007); a wrong email or password gets the same generic
+         *     refusal either way (AC-008, NFR-003); an unverified account is told to verify,
+         *     with a resend already offered by /auth/resend-verification (AC-009).
+         */
         post: operations["login_auth_login_post"];
         delete?: never;
         options?: never;
@@ -258,6 +263,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
+            };
+            /** @description The email or password is incorrect. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Verify your email before signing in. You can request a new verification email. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -34,3 +34,13 @@ VERIFICATION_TOKEN_INVALID = ApiError(
     HTTPStatus.BAD_REQUEST,
     "This verification link is invalid, expired, or already used. Request a new one.",
 )
+
+INVALID_CREDENTIALS = ApiError(
+    HTTPStatus.UNAUTHORIZED,
+    "The email or password is incorrect.",
+)
+
+EMAIL_NOT_VERIFIED = ApiError(
+    HTTPStatus.FORBIDDEN,
+    "Verify your email before signing in. You can request a new verification email.",
+)

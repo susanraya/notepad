@@ -12,6 +12,7 @@
           "Auth"
         ],
         "summary": "Login",
+        "description": "Signs the user in (AC-007); a wrong email or password gets the same generic\nrefusal either way (AC-008, NFR-003); an unverified account is told to verify,\nwith a resend already offered by /auth/resend-verification (AC-009).",
         "operationId": "login_auth_login_post",
         "requestBody": {
           "content": {
@@ -33,6 +34,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "The email or password is incorrect."
+          },
+          "403": {
+            "description": "Verify your email before signing in. You can request a new verification email."
           },
           "422": {
             "description": "Validation Error",
