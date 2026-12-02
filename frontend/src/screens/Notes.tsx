@@ -7,123 +7,122 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Card, Input, Label, Badge, Avatar, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Search } = Icons;
 
-const NOW = new Date('2026-12-02T16:42:00');
+const NOW = new Date("2026-12-02T16:42:00");
 
-const OWNER_ID = 'usr_8f2a41';
-const OWNER_EMAIL = 'susan.raya@quorq.ai';
-const OWNER_NAME = 'Susan Raya';
+const OWNER_ID = "usr_8f2a41";
+const OWNER_EMAIL = "susan.raya@quorq.ai";
+const OWNER_NAME = "Susan Raya";
 
 // One borrowed hue beyond the brand roles: the crimson the direction names,
 // reserved strictly for destructive confirmation. Success = brand primary,
 // waiting = brand accent.
 const TONE = {
-  danger: 'rgb(255, 94, 122)',
-  dangerSoft: 'rgba(255, 94, 122, 0.14)',
-  dangerLine: 'rgba(255, 94, 122, 0.35)',
+  danger: "rgb(255, 94, 122)",
+  dangerSoft: "rgba(255, 94, 122, 0.14)",
+  dangerLine: "rgba(255, 94, 122, 0.35)",
 };
 
 const SEED_NOTES = [
   {
-    id: 'note_9f31',
+    id: "note_9f31",
     owner_id: OWNER_ID,
-    title: 'Standup notes — Tue 2 Dec',
-    body: 'Blocked on the import job until Priya re-runs the migration. Told the team the search index rebuild lands Thursday. Action: ask Marcus for the staging credentials before Friday demo.',
-    created_at: '2026-12-02T09:02:00',
-    last_edited_at: '2026-12-02T16:31:00',
+    title: "Standup notes — Tue 2 Dec",
+    body: "Blocked on the import job until Priya re-runs the migration. Told the team the search index rebuild lands Thursday. Action: ask Marcus for the staging credentials before Friday demo.",
+    created_at: "2026-12-02T09:02:00",
+    last_edited_at: "2026-12-02T16:31:00",
     pending: false,
   },
   {
-    id: 'note_7c10',
+    id: "note_7c10",
     owner_id: OWNER_ID,
-    title: 'Grocery run before the storm',
-    body: 'Oat milk, two tins of chopped tomatoes, rye flour, batteries (AA), dog food for Pepper, paracetamol. Skip the market on Wednesday — closing early.',
-    created_at: '2026-12-02T13:50:00',
-    last_edited_at: '2026-12-02T14:05:00',
+    title: "Grocery run before the storm",
+    body: "Oat milk, two tins of chopped tomatoes, rye flour, batteries (AA), dog food for Pepper, paracetamol. Skip the market on Wednesday — closing early.",
+    created_at: "2026-12-02T13:50:00",
+    last_edited_at: "2026-12-02T14:05:00",
     pending: false,
   },
   {
-    id: 'note_6b88',
+    id: "note_6b88",
     owner_id: OWNER_ID,
-    title: 'Quorq onboarding — questions for Marcus',
-    body: 'How long does an idle session stay alive? Who owns the password reset copy? Does the mobile browser build ship the same week as the desktop one? Ask about the sourdough club too.',
-    created_at: '2026-12-02T09:40:00',
-    last_edited_at: '2026-12-02T09:48:00',
+    title: "Quorq onboarding — questions for Marcus",
+    body: "How long does an idle session stay alive? Who owns the password reset copy? Does the mobile browser build ship the same week as the desktop one? Ask about the sourdough club too.",
+    created_at: "2026-12-02T09:40:00",
+    last_edited_at: "2026-12-02T09:48:00",
     pending: true,
   },
   {
-    id: 'note_5a02',
+    id: "note_5a02",
     owner_id: OWNER_ID,
-    title: 'Flat 3B — landlord call log',
-    body: 'Mon 30 Nov, 18:10: reported the boiler pressure drop. Tue 1 Dec, 21:12: Dermot says the engineer comes Thursday between 8 and 12. Keep every reference number in here.',
-    created_at: '2026-11-30T18:15:00',
-    last_edited_at: '2026-12-01T21:12:00',
+    title: "Flat 3B — landlord call log",
+    body: "Mon 30 Nov, 18:10: reported the boiler pressure drop. Tue 1 Dec, 21:12: Dermot says the engineer comes Thursday between 8 and 12. Keep every reference number in here.",
+    created_at: "2026-11-30T18:15:00",
+    last_edited_at: "2026-12-01T21:12:00",
     pending: false,
   },
   {
-    id: 'note_4d77',
+    id: "note_4d77",
     owner_id: OWNER_ID,
-    title: 'Reading list, winter',
-    body: 'The Dawn of Everything — half way. Piranesi (reread). Something short by Jenny Offill. Library copy of Thinking in Systems is due 14 Dec, renew it or lose it.',
-    created_at: '2026-11-18T20:00:00',
-    last_edited_at: '2026-12-01T18:30:00',
+    title: "Reading list, winter",
+    body: "The Dawn of Everything — half way. Piranesi (reread). Something short by Jenny Offill. Library copy of Thinking in Systems is due 14 Dec, renew it or lose it.",
+    created_at: "2026-11-18T20:00:00",
+    last_edited_at: "2026-12-01T18:30:00",
     pending: false,
   },
   {
-    id: 'note_3e41',
+    id: "note_3e41",
     owner_id: OWNER_ID,
     title: "Mum's birthday — gift ideas",
-    body: 'Seed voucher for the allotment, the blue enamel kettle she kept pointing at, tickets for the Saturday matinee in March. Budget is about 120. Card posted by the 9th.',
-    created_at: '2026-11-25T10:00:00',
-    last_edited_at: '2026-11-30T11:05:00',
+    body: "Seed voucher for the allotment, the blue enamel kettle she kept pointing at, tickets for the Saturday matinee in March. Budget is about 120. Card posted by the 9th.",
+    created_at: "2026-11-25T10:00:00",
+    last_edited_at: "2026-11-30T11:05:00",
     pending: false,
   },
   {
-    id: 'note_2c19',
+    id: "note_2c19",
     owner_id: OWNER_ID,
-    title: 'Sourdough: 72% hydration attempt',
-    body: '400g strong white, 100g wholemeal, 360g water, 95g starter, 10g salt. Four sets of folds, 30 min apart. Cold retard 14 hours. Crumb was open but the base caught — drop the stone a shelf.',
-    created_at: '2026-11-28T07:40:00',
-    last_edited_at: '2026-11-29T08:20:00',
+    title: "Sourdough: 72% hydration attempt",
+    body: "400g strong white, 100g wholemeal, 360g water, 95g starter, 10g salt. Four sets of folds, 30 min apart. Cold retard 14 hours. Crumb was open but the base caught — drop the stone a shelf.",
+    created_at: "2026-11-28T07:40:00",
+    last_edited_at: "2026-11-29T08:20:00",
     pending: false,
   },
   {
-    id: 'note_1b06',
+    id: "note_1b06",
     owner_id: OWNER_ID,
-    title: 'Interview prep — systems design',
-    body: 'Walk through read-heavy vs write-heavy first. Have a clean story about session expiry and token hashing. Draw the cache invalidation path slowly, out loud, and stop talking after.',
-    created_at: '2026-11-24T19:00:00',
-    last_edited_at: '2026-11-26T19:44:00',
+    title: "Interview prep — systems design",
+    body: "Walk through read-heavy vs write-heavy first. Have a clean story about session expiry and token hashing. Draw the cache invalidation path slowly, out loud, and stop talking after.",
+    created_at: "2026-11-24T19:00:00",
+    last_edited_at: "2026-11-26T19:44:00",
     pending: false,
   },
   {
-    id: 'note_0a93',
+    id: "note_0a93",
     owner_id: OWNER_ID,
-    title: 'Passport renewal checklist',
-    body: 'Form filled online, payment reference kept in the email. Photo booth on Dunne Street does the digital code. Countersignature from Eleanor — ask before the 10th. Old passport posts back separately.',
-    created_at: '2026-11-21T12:30:00',
-    last_edited_at: '2026-11-21T13:02:00',
+    title: "Passport renewal checklist",
+    body: "Form filled online, payment reference kept in the email. Photo booth on Dunne Street does the digital code. Countersignature from Eleanor — ask before the 10th. Old passport posts back separately.",
+    created_at: "2026-11-21T12:30:00",
+    last_edited_at: "2026-11-21T13:02:00",
     pending: false,
   },
   {
-    id: 'note_0a12',
+    id: "note_0a12",
     owner_id: OWNER_ID,
-    title: 'Sprint retro: what to raise',
-    body: 'Two deploys slipped because nobody owned the release notes. Suggest a rota. Also: the search box on mobile loses focus when the keyboard opens — small, but everyone hits it.',
-    created_at: '2026-11-17T09:50:00',
-    last_edited_at: '2026-11-17T10:15:00',
+    title: "Sprint retro: what to raise",
+    body: "Two deploys slipped because nobody owned the release notes. Suggest a rota. Also: the search box on mobile loses focus when the keyboard opens — small, but everyone hits it.",
+    created_at: "2026-11-17T09:50:00",
+    last_edited_at: "2026-11-17T10:15:00",
     pending: false,
   },
 ];
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function pad(n) {
-  return n < 10 ? '0' + n : String(n);
+  return n < 10 ? "0" + n : String(n);
 }
 
 function formatExact(iso) {
@@ -131,47 +130,47 @@ function formatExact(iso) {
   const sameYear = d.getFullYear() === NOW.getFullYear();
   return (
     d.getDate() +
-    ' ' +
+    " " +
     MONTHS[d.getMonth()] +
-    (sameYear ? '' : ' ' + d.getFullYear()) +
-    ', ' +
+    (sameYear ? "" : " " + d.getFullYear()) +
+    ", " +
     pad(d.getHours()) +
-    ':' +
+    ":" +
     pad(d.getMinutes())
   );
 }
 
 function timeAgo(iso) {
   const mins = Math.floor((NOW.getTime() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return mins + ' min ago';
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + " min ago";
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return hrs === 1 ? '1 hour ago' : hrs + ' hours ago';
+  if (hrs < 24) return hrs === 1 ? "1 hour ago" : hrs + " hours ago";
   const days = Math.floor(hrs / 24);
-  if (days === 1) return 'yesterday';
-  if (days < 30) return days + ' days ago';
+  if (days === 1) return "yesterday";
+  if (days < 30) return days + " days ago";
   const months = Math.floor(days / 30);
-  return months === 1 ? 'last month' : months + ' months ago';
+  return months === 1 ? "last month" : months + " months ago";
 }
 
 function snippet(body, q) {
-  if (!body) return '';
-  if (!q) return body.length > 165 ? body.slice(0, 165).trimEnd() + '…' : body;
+  if (!body) return "";
+  if (!q) return body.length > 165 ? body.slice(0, 165).trimEnd() + "…" : body;
   const i = body.toLowerCase().indexOf(q.toLowerCase());
-  if (i < 0) return body.length > 165 ? body.slice(0, 165).trimEnd() + '…' : body;
+  if (i < 0) return body.length > 165 ? body.slice(0, 165).trimEnd() + "…" : body;
   const start = Math.max(0, i - 48);
   const end = Math.min(body.length, start + 170);
-  return (start > 0 ? '…' : '') + body.slice(start, end).trim() + (end < body.length ? '…' : '');
+  return (start > 0 ? "…" : "") + body.slice(start, end).trim() + (end < body.length ? "…" : "");
 }
 
 export default function Screen() {
   const navigate = useNavigate();
   const [notes, setNotes] = React.useState(SEED_NOTES);
-  const [query, setQuery] = React.useState('');
-  const [phase, setPhase] = React.useState('loading'); // loading | ready
-  const [sync, setSync] = React.useState('pending'); // pending | syncing | synced
+  const [query, setQuery] = React.useState("");
+  const [phase, setPhase] = React.useState("loading"); // loading | ready
+  const [sync, setSync] = React.useState("pending"); // pending | syncing | synced
   const [confirm, setConfirm] = React.useState(null); // note pending deletion
-  const [dialogError, setDialogError] = React.useState('');
+  const [dialogError, setDialogError] = React.useState("");
   const [deleting, setDeleting] = React.useState(false);
   const [toast, setToast] = React.useState(null);
   const [signingOut, setSigningOut] = React.useState(false);
@@ -183,7 +182,7 @@ export default function Screen() {
 
   // GET /notes
   React.useEffect(() => {
-    const t = setTimeout(() => setPhase('ready'), 650);
+    const t = setTimeout(() => setPhase("ready"), 650);
     return () => clearTimeout(t);
   }, []);
 
@@ -200,19 +199,19 @@ export default function Screen() {
   // "/" jumps to search, the way a notes app should on a keyboard.
   React.useEffect(() => {
     function onKey(e) {
-      if (e.key !== '/' || confirm) return;
-      const tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key !== "/" || confirm) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       e.preventDefault();
       if (searchRef.current) searchRef.current.focus();
     }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [confirm]);
 
   const ordered = React.useMemo(
     () => notes.slice().sort((a, b) => new Date(b.last_edited_at) - new Date(a.last_edited_at)),
-    [notes]
+    [notes],
   );
 
   const q = query.trim();
@@ -220,7 +219,8 @@ export default function Screen() {
     if (!q) return ordered;
     const lq = q.toLowerCase();
     return ordered.filter(
-      (n) => (n.title || '').toLowerCase().includes(lq) || (n.body || '').toLowerCase().includes(lq)
+      (n) =>
+        (n.title || "").toLowerCase().includes(lq) || (n.body || "").toLowerCase().includes(lq),
     );
   }, [ordered, q]);
 
@@ -242,16 +242,16 @@ export default function Screen() {
       if (found > pos) parts.push(text.slice(pos, found));
       parts.push(
         <mark
-          key={'m' + k++}
+          key={"m" + k++}
           style={{
-            backgroundColor: 'rgba(232, 121, 249, 0.26)',
-            color: 'inherit',
-            borderRadius: '4px',
-            padding: '0 2px',
+            backgroundColor: "rgba(232, 121, 249, 0.26)",
+            color: "inherit",
+            borderRadius: "4px",
+            padding: "0 2px",
           }}
         >
           {text.slice(found, found + q.length)}
-        </mark>
+        </mark>,
       );
       pos = found + q.length;
     }
@@ -262,44 +262,44 @@ export default function Screen() {
   function createNote() {
     const stamp = NOW.toISOString();
     const fresh = {
-      id: 'note_' + Math.random().toString(36).slice(2, 6),
+      id: "note_" + Math.random().toString(36).slice(2, 6),
       owner_id: OWNER_ID,
-      title: '',
-      body: '',
+      title: "",
+      body: "",
       created_at: stamp,
       last_edited_at: stamp,
       pending: false,
       isNew: true,
     };
-    setQuery('');
+    setQuery("");
     setNotes((prev) => [fresh, ...prev]);
     setToast({
-      kind: 'success',
-      text: 'Blank note added to the top of your list.',
-      actionLabel: 'Open it',
-      onAction: () => navigate('note-detail'),
+      kind: "success",
+      text: "Blank note added to the top of your list.",
+      actionLabel: "Open it",
+      onAction: () => navigate("note-detail"),
     });
   }
 
   function runSync() {
-    setSync('syncing');
+    setSync("syncing");
     const t = setTimeout(() => {
       setNotes((prev) => prev.map((n) => (n.pending ? { ...n, pending: false } : n)));
-      setSync('synced');
-      setDialogError('');
+      setSync("synced");
+      setDialogError("");
     }, 1100);
     return () => clearTimeout(t);
   }
 
   function askDelete(note, el) {
     triggerRef.current = el;
-    setDialogError('');
+    setDialogError("");
     setConfirm(note);
   }
 
   function closeDialog() {
     setConfirm(null);
-    setDialogError('');
+    setDialogError("");
     setDeleting(false);
     if (triggerRef.current && triggerRef.current.focus) triggerRef.current.focus();
   }
@@ -307,9 +307,9 @@ export default function Screen() {
   // DELETE /notes/{id}
   function confirmDelete() {
     if (!confirm) return;
-    if (confirm.pending && sync !== 'synced') {
+    if (confirm.pending && sync !== "synced") {
       setDialogError(
-        'This note has not reached the server yet, so there is nothing there to delete. Sync it first, then delete.'
+        "This note has not reached the server yet, so there is nothing there to delete. Sync it first, then delete.",
       );
       return;
     }
@@ -321,25 +321,28 @@ export default function Screen() {
       setConfirm(null);
       if (triggerRef.current && triggerRef.current.focus) triggerRef.current.focus();
       setToast({
-        kind: 'deleted',
-        text: 'Deleted “' + (removed.title || 'Untitled note') + '”.',
-        actionLabel: 'Undo',
+        kind: "deleted",
+        text: "Deleted “" + (removed.title || "Untitled note") + "”.",
+        actionLabel: "Undo",
         onAction: () => {
-          setNotes((prev) => [{ ...removed, isNew: true }, ...prev.filter((n) => n.id !== removed.id)]);
-          setToast({ kind: 'success', text: 'Note restored to your list.' });
+          setNotes((prev) => [
+            { ...removed, isNew: true },
+            ...prev.filter((n) => n.id !== removed.id),
+          ]);
+          setToast({ kind: "success", text: "Note restored to your list." });
         },
       });
     }, 500);
   }
 
   function trapTab(e) {
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       e.stopPropagation();
       closeDialog();
       return;
     }
-    if (e.key !== 'Tab' || !dialogRef.current) return;
-    const nodes = dialogRef.current.querySelectorAll('button, [href], input, textarea, select');
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const nodes = dialogRef.current.querySelectorAll("button, [href], input, textarea, select");
     const list = Array.prototype.filter.call(nodes, (n) => !n.disabled);
     if (!list.length) return;
     const first = list[0];
@@ -356,38 +359,38 @@ export default function Screen() {
   // POST /auth/logout
   function signOut() {
     setSigningOut(true);
-    setTimeout(() => navigate('sign-in'), 750);
+    setTimeout(() => navigate("sign-in"), 750);
   }
 
   const glass = {
-    backgroundColor: 'rgba(255,255,255,0.055)',
-    border: '1px solid rgba(255,255,255,0.13)',
+    backgroundColor: "rgba(255,255,255,0.055)",
+    border: "1px solid rgba(255,255,255,0.13)",
     borderRadius: brand.radius,
   };
 
   const cssVars = {
-    '--np-primary': brand.primaryColor,
-    '--np-accent': brand.accentColor,
-    '--np-neutral': brand.neutralColor,
-    '--np-bg': brand.backgroundColor,
-    '--np-hairline': 'rgba(255,255,255,0.13)',
+    "--np-primary": brand.primaryColor,
+    "--np-accent": brand.accentColor,
+    "--np-neutral": brand.neutralColor,
+    "--np-bg": brand.backgroundColor,
+    "--np-hairline": "rgba(255,255,255,0.13)",
     fontFamily: brand.fontBody,
-    color: '#f2f7ff',
+    color: "#f2f7ff",
   };
 
   const syncChip = {
     pending: {
-      label: pendingCount + ' change waiting to sync',
+      label: pendingCount + " change waiting to sync",
       color: brand.accentColor,
       icon: <Icons.AlertCircle className="h-4 w-4" aria-hidden="true" />,
     },
     syncing: {
-      label: 'Syncing your notes…',
+      label: "Syncing your notes…",
       color: brand.primaryColor,
       icon: <Icons.Clock className="h-4 w-4 np-spin" aria-hidden="true" />,
     },
     synced: {
-      label: 'All notes saved',
+      label: "All notes saved",
       color: brand.primaryColor,
       icon: <Icons.CheckCircle className="h-4 w-4" aria-hidden="true" />,
     },
@@ -427,8 +430,8 @@ export default function Screen() {
         className="pointer-events-none absolute inset-x-0 top-0 h-72 opacity-70"
         style={{
           background:
-            'radial-gradient(60% 120% at 18% 0%, rgba(34,211,238,.22) 0%, rgba(6,20,43,0) 70%), radial-gradient(45% 110% at 82% 0%, rgba(232,121,249,.2) 0%, rgba(6,20,43,0) 72%)',
-          filter: 'blur(8px)',
+            "radial-gradient(60% 120% at 18% 0%, rgba(34,211,238,.22) 0%, rgba(6,20,43,0) 70%), radial-gradient(45% 110% at 82% 0%, rgba(232,121,249,.2) 0%, rgba(6,20,43,0) 72%)",
+          filter: "blur(8px)",
         }}
       />
 
@@ -442,9 +445,12 @@ export default function Screen() {
             >
               My Notes
             </h1>
-            <p className="mt-2 max-w-[62ch] text-sm leading-relaxed" style={{ color: brand.neutralColor }}>
-              Everything you have written, newest first. Private to{' '}
-              <span style={{ color: '#f2f7ff' }}>{OWNER_EMAIL}</span> — nobody else can open these.
+            <p
+              className="mt-2 max-w-[62ch] text-sm leading-relaxed"
+              style={{ color: brand.neutralColor }}
+            >
+              Everything you have written, newest first. Private to{" "}
+              <span style={{ color: "#f2f7ff" }}>{OWNER_EMAIL}</span> — nobody else can open these.
             </p>
           </div>
 
@@ -452,25 +458,27 @@ export default function Screen() {
             <span
               className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold"
               style={{
-                borderRadius: '999px',
-                backgroundColor: 'rgba(255,255,255,0.055)',
-                border: '1px solid rgba(255,255,255,0.13)',
+                borderRadius: "999px",
+                backgroundColor: "rgba(255,255,255,0.055)",
+                border: "1px solid rgba(255,255,255,0.13)",
                 color: syncChip.color,
               }}
             >
-              <span className={sync === 'pending' ? 'np-pulse inline-flex' : 'inline-flex'}>{syncChip.icon}</span>
+              <span className={sync === "pending" ? "np-pulse inline-flex" : "inline-flex"}>
+                {syncChip.icon}
+              </span>
               <span aria-live="polite">{syncChip.label}</span>
             </span>
 
-            {sync === 'pending' ? (
+            {sync === "pending" ? (
               <Button
                 type="button"
                 onClick={runSync}
                 className="np-focus np-ghost h-11 px-4 text-sm font-semibold"
                 style={{
                   borderRadius: brand.radius,
-                  backgroundColor: 'transparent',
-                  border: '1px solid rgba(232,121,249,0.4)',
+                  backgroundColor: "transparent",
+                  border: "1px solid rgba(232,121,249,0.4)",
                   color: brand.accentColor,
                 }}
               >
@@ -480,10 +488,13 @@ export default function Screen() {
 
             <div
               className="flex items-center gap-3 py-1.5 pl-1.5 pr-1.5"
-              style={{ ...glass, borderRadius: '999px' }}
+              style={{ ...glass, borderRadius: "999px" }}
             >
               <Avatar name={OWNER_NAME} className="h-9 w-9" />
-              <span className="hidden text-xs font-medium md:inline" style={{ color: brand.neutralColor }}>
+              <span
+                className="hidden text-xs font-medium md:inline"
+                style={{ color: brand.neutralColor }}
+              >
                 {OWNER_EMAIL}
               </span>
               <Button
@@ -492,13 +503,13 @@ export default function Screen() {
                 disabled={signingOut}
                 className="np-focus np-ghost h-11 px-4 text-sm font-semibold disabled:opacity-70"
                 style={{
-                  borderRadius: '999px',
-                  backgroundColor: 'rgba(255,255,255,0.07)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#f2f7ff',
+                  borderRadius: "999px",
+                  backgroundColor: "rgba(255,255,255,0.07)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  color: "#f2f7ff",
                 }}
               >
-                {signingOut ? 'Signing out…' : 'Sign out'}
+                {signingOut ? "Signing out…" : "Sign out"}
               </Button>
             </div>
           </div>
@@ -531,29 +542,29 @@ export default function Screen() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Escape' && query) {
+                    if (e.key === "Escape" && query) {
                       e.preventDefault();
-                      setQuery('');
+                      setQuery("");
                     }
                   }}
                   placeholder="Try “sourdough”, “landlord”, “Marcus”…"
                   className="np-input np-focus h-14 w-full border-0 pl-12 pr-12 text-base"
                   style={{
                     ...glass,
-                    color: '#f2f7ff',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)',
+                    color: "#f2f7ff",
+                    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
                   }}
                 />
                 {query ? (
                   <button
                     type="button"
                     onClick={() => {
-                      setQuery('');
+                      setQuery("");
                       if (searchRef.current) searchRef.current.focus();
                     }}
                     aria-label="Clear search"
                     className="np-focus np-ghost absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center"
-                    style={{ borderRadius: '999px', color: brand.neutralColor }}
+                    style={{ borderRadius: "999px", color: brand.neutralColor }}
                   >
                     <Icons.X className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -567,10 +578,15 @@ export default function Screen() {
               className="np-focus-accent h-14 w-full px-7 text-base font-bold sm:w-auto"
               style={{
                 borderRadius: brand.radius,
-                backgroundImage: 'linear-gradient(103deg, ' + brand.primaryColor + ' 0%, ' + brand.accentColor + ' 100%)',
+                backgroundImage:
+                  "linear-gradient(103deg, " +
+                  brand.primaryColor +
+                  " 0%, " +
+                  brand.accentColor +
+                  " 100%)",
                 color: brand.backgroundColor,
-                border: 'none',
-                boxShadow: '0 22px 48px -18px rgba(232,121,249,0.6)',
+                border: "none",
+                boxShadow: "0 22px 48px -18px rgba(232,121,249,0.6)",
               }}
             >
               <Icons.Plus className="mr-2 inline h-5 w-5" aria-hidden="true" />
@@ -579,25 +595,27 @@ export default function Screen() {
           </div>
 
           <p className="mt-3 text-xs" style={{ color: brand.neutralColor }} aria-live="polite">
-            {phase === 'loading' ? (
-              'Loading your notes…'
+            {phase === "loading" ? (
+              "Loading your notes…"
             ) : q ? (
-              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                {visible.length} of {notes.length} notes match “{q}” — titles and bodies are both searched.
+              <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                {visible.length} of {notes.length} notes match “{q}” — titles and bodies are both
+                searched.
               </span>
             ) : (
-              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                {notes.length} notes · newest first · the brighter the spine, the more recent the edit · press{' '}
+              <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                {notes.length} notes · newest first · the brighter the spine, the more recent the
+                edit · press{" "}
                 <kbd
                   className="px-1.5 py-0.5"
                   style={{
-                    borderRadius: '6px',
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    backgroundColor: 'rgba(255,255,255,0.06)',
+                    borderRadius: "6px",
+                    border: "1px solid rgba(255,255,255,0.16)",
+                    backgroundColor: "rgba(255,255,255,0.06)",
                   }}
                 >
                   /
-                </kbd>{' '}
+                </kbd>{" "}
                 to search
               </span>
             )}
@@ -610,13 +628,13 @@ export default function Screen() {
             Your notes
           </h2>
 
-          {phase === 'loading' ? (
+          {phase === "loading" ? (
             <ul className="space-y-3">
               {[0, 1, 2, 3].map((i) => (
                 <li key={i} className="p-6" style={glass}>
-                  <div className="np-skel h-5 w-1/3" style={{ borderRadius: '6px' }} />
-                  <div className="np-skel mt-4 h-3 w-5/6" style={{ borderRadius: '6px' }} />
-                  <div className="np-skel mt-2 h-3 w-2/3" style={{ borderRadius: '6px' }} />
+                  <div className="np-skel h-5 w-1/3" style={{ borderRadius: "6px" }} />
+                  <div className="np-skel mt-4 h-3 w-5/6" style={{ borderRadius: "6px" }} />
+                  <div className="np-skel mt-2 h-3 w-2/3" style={{ borderRadius: "6px" }} />
                 </li>
               ))}
             </ul>
@@ -633,9 +651,13 @@ export default function Screen() {
                     style={{
                       borderRadius: brand.radius,
                       backgroundImage:
-                        'linear-gradient(103deg, ' + brand.primaryColor + ' 0%, ' + brand.accentColor + ' 100%)',
+                        "linear-gradient(103deg, " +
+                        brand.primaryColor +
+                        " 0%, " +
+                        brand.accentColor +
+                        " 100%)",
                       color: brand.backgroundColor,
-                      border: 'none',
+                      border: "none",
                     }}
                   >
                     Write your first note
@@ -646,25 +668,25 @@ export default function Screen() {
           ) : visible.length === 0 ? (
             <div className="np-rise px-6 py-10" style={glass}>
               <Empty
-                title={'No notes match “' + q + '”'}
+                title={"No notes match “" + q + "”"}
                 description={
-                  'Search looks inside every title and body you have written. Try a shorter word, or clear the search to see all ' +
+                  "Search looks inside every title and body you have written. Try a shorter word, or clear the search to see all " +
                   notes.length +
-                  ' notes again.'
+                  " notes again."
                 }
                 action={
                   <Button
                     type="button"
                     onClick={() => {
-                      setQuery('');
+                      setQuery("");
                       if (searchRef.current) searchRef.current.focus();
                     }}
                     className="np-focus h-12 px-6 text-sm font-semibold"
                     style={{
                       borderRadius: brand.radius,
-                      backgroundColor: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.16)',
-                      color: '#f2f7ff',
+                      backgroundColor: "rgba(255,255,255,0.08)",
+                      border: "1px solid rgba(255,255,255,0.16)",
+                      color: "#f2f7ff",
                     }}
                   >
                     Clear search
@@ -680,25 +702,37 @@ export default function Screen() {
                 return (
                   <li
                     key={note.id}
-                    className={note.isNew ? 'np-rise np-card relative overflow-hidden' : 'np-card relative overflow-hidden'}
+                    className={
+                      note.isNew
+                        ? "np-rise np-card relative overflow-hidden"
+                        : "np-card relative overflow-hidden"
+                    }
                     style={glass}
                   >
                     {/* signature: the recency spine */}
                     <span
                       aria-hidden="true"
-                      className={idx === 0 && !q ? 'np-pulse absolute inset-y-0 left-0 w-[3px]' : 'absolute inset-y-0 left-0 w-[3px]'}
+                      className={
+                        idx === 0 && !q
+                          ? "np-pulse absolute inset-y-0 left-0 w-[3px]"
+                          : "absolute inset-y-0 left-0 w-[3px]"
+                      }
                       style={{
                         backgroundImage:
-                          'linear-gradient(180deg, ' + brand.primaryColor + ' 0%, ' + brand.accentColor + ' 100%)',
+                          "linear-gradient(180deg, " +
+                          brand.primaryColor +
+                          " 0%, " +
+                          brand.accentColor +
+                          " 100%)",
                         opacity: strength,
-                        boxShadow: idx === 0 && !q ? '0 0 26px 2px rgba(34,211,238,0.55)' : 'none',
+                        boxShadow: idx === 0 && !q ? "0 0 26px 2px rgba(34,211,238,0.55)" : "none",
                       }}
                     />
 
                     <div className="flex items-stretch gap-2 pl-[3px]">
                       <button
                         type="button"
-                        onClick={() => navigate('note-detail')}
+                        onClick={() => navigate("note-detail")}
                         className="np-focus group flex-1 px-5 py-5 text-left sm:px-6"
                         style={{ borderRadius: brand.radius }}
                       >
@@ -707,19 +741,19 @@ export default function Screen() {
                             className="text-[18px] font-bold leading-snug"
                             style={{
                               fontFamily: brand.fontHeading,
-                              color: untitled ? brand.neutralColor : '#f2f7ff',
-                              fontStyle: untitled ? 'italic' : 'normal',
+                              color: untitled ? brand.neutralColor : "#f2f7ff",
+                              fontStyle: untitled ? "italic" : "normal",
                             }}
                           >
-                            {untitled ? 'Untitled note' : highlight(note.title)}
+                            {untitled ? "Untitled note" : highlight(note.title)}
                           </h3>
                           {note.pending ? (
                             <Badge
                               className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold"
                               style={{
-                                borderRadius: '999px',
-                                backgroundColor: 'rgba(232,121,249,0.16)',
-                                border: '1px solid rgba(232,121,249,0.4)',
+                                borderRadius: "999px",
+                                backgroundColor: "rgba(232,121,249,0.16)",
+                                border: "1px solid rgba(232,121,249,0.4)",
                                 color: brand.accentColor,
                               }}
                             >
@@ -731,14 +765,18 @@ export default function Screen() {
 
                         <p
                           className="mt-2 max-w-[72ch] text-sm leading-relaxed"
-                          style={{ color: note.body ? brand.neutralColor : 'rgba(159,180,208,0.65)' }}
+                          style={{
+                            color: note.body ? brand.neutralColor : "rgba(159,180,208,0.65)",
+                          }}
                         >
-                          {note.body ? highlight(snippet(note.body, q)) : 'Empty so far — open it and start typing.'}
+                          {note.body
+                            ? highlight(snippet(note.body, q))
+                            : "Empty so far — open it and start typing."}
                         </p>
 
                         <span
                           className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"
-                          style={{ color: brand.neutralColor, fontVariantNumeric: 'tabular-nums' }}
+                          style={{ color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}
                         >
                           <span className="inline-flex items-center gap-1.5">
                             <Icons.Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -762,13 +800,13 @@ export default function Screen() {
                         <button
                           type="button"
                           onClick={(e) => askDelete(note, e.currentTarget)}
-                          aria-label={'Delete note: ' + (note.title || 'Untitled note')}
+                          aria-label={"Delete note: " + (note.title || "Untitled note")}
                           className="np-focus np-ghost flex h-11 w-11 items-center justify-center"
                           style={{
-                            borderRadius: '999px',
-                            border: '1px solid rgba(255,255,255,0.1)',
+                            borderRadius: "999px",
+                            border: "1px solid rgba(255,255,255,0.1)",
                             color: brand.neutralColor,
-                            backgroundColor: 'rgba(255,255,255,0.03)',
+                            backgroundColor: "rgba(255,255,255,0.03)",
                           }}
                           onMouseEnter={(e) => {
                             e.currentTarget.style.color = TONE.danger;
@@ -777,8 +815,8 @@ export default function Screen() {
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.color = brand.neutralColor;
-                            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
-                            e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.03)';
+                            e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
+                            e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.03)";
                           }}
                         >
                           <Icons.Trash className="h-4.5 w-4.5" aria-hidden="true" />
@@ -797,7 +835,7 @@ export default function Screen() {
       {confirm ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
-          style={{ backgroundColor: 'rgba(3,10,22,0.72)', backdropFilter: 'blur(6px)' }}
+          style={{ backgroundColor: "rgba(3,10,22,0.72)", backdropFilter: "blur(6px)" }}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeDialog();
           }}
@@ -812,21 +850,25 @@ export default function Screen() {
             className="np-rise w-full max-w-md p-6"
             style={{
               borderRadius: brand.radius,
-              backgroundColor: 'rgba(10,24,48,0.96)',
-              border: '1px solid rgba(255,255,255,0.15)',
-              boxShadow: '0 50px 90px -30px rgba(0,0,0,0.75)',
+              backgroundColor: "rgba(10,24,48,0.96)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              boxShadow: "0 50px 90px -30px rgba(0,0,0,0.75)",
             }}
           >
             <h2
               id="delete-title"
               className="text-xl font-bold"
-              style={{ fontFamily: brand.fontHeading, color: '#f2f7ff' }}
+              style={{ fontFamily: brand.fontHeading, color: "#f2f7ff" }}
             >
-              Delete “{confirm.title || 'Untitled note'}”?
+              Delete “{confirm.title || "Untitled note"}”?
             </h2>
-            <p id="delete-desc" className="mt-3 text-sm leading-relaxed" style={{ color: brand.neutralColor }}>
-              The note and its text go for good — there is no copy anywhere else. It was last edited{' '}
-              <span style={{ color: '#f2f7ff', fontVariantNumeric: 'tabular-nums' }}>
+            <p
+              id="delete-desc"
+              className="mt-3 text-sm leading-relaxed"
+              style={{ color: brand.neutralColor }}
+            >
+              The note and its text go for good — there is no copy anywhere else. It was last edited{" "}
+              <span style={{ color: "#f2f7ff", fontVariantNumeric: "tabular-nums" }}>
                 {formatExact(confirm.last_edited_at)}
               </span>
               .
@@ -836,12 +878,16 @@ export default function Screen() {
               <div
                 className="np-rise mt-4 flex gap-3 p-4"
                 style={{
-                  borderRadius: '12px',
+                  borderRadius: "12px",
                   backgroundColor: TONE.dangerSoft,
-                  border: '1px solid ' + TONE.dangerLine,
+                  border: "1px solid " + TONE.dangerLine,
                 }}
               >
-                <Icons.AlertCircle className="mt-0.5 h-5 w-5 shrink-0" style={{ color: TONE.danger }} aria-hidden="true" />
+                <Icons.AlertCircle
+                  className="mt-0.5 h-5 w-5 shrink-0"
+                  style={{ color: TONE.danger }}
+                  aria-hidden="true"
+                />
                 <div>
                   <p className="text-sm font-semibold" style={{ color: TONE.danger }}>
                     Could not delete yet
@@ -852,16 +898,16 @@ export default function Screen() {
                   <Button
                     type="button"
                     onClick={runSync}
-                    disabled={sync === 'syncing'}
+                    disabled={sync === "syncing"}
                     className="np-focus np-ghost mt-3 h-11 px-4 text-sm font-semibold disabled:opacity-60"
                     style={{
-                      borderRadius: '12px',
-                      backgroundColor: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.16)',
-                      color: '#f2f7ff',
+                      borderRadius: "12px",
+                      backgroundColor: "rgba(255,255,255,0.08)",
+                      border: "1px solid rgba(255,255,255,0.16)",
+                      color: "#f2f7ff",
                     }}
                   >
-                    {sync === 'syncing' ? 'Syncing…' : 'Sync this note now'}
+                    {sync === "syncing" ? "Syncing…" : "Sync this note now"}
                   </Button>
                 </div>
               </div>
@@ -875,9 +921,9 @@ export default function Screen() {
                 className="np-focus np-ghost h-12 px-5 text-sm font-semibold"
                 style={{
                   borderRadius: brand.radius,
-                  backgroundColor: 'rgba(255,255,255,0.06)',
-                  border: '1px solid rgba(255,255,255,0.16)',
-                  color: '#f2f7ff',
+                  backgroundColor: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.16)",
+                  color: "#f2f7ff",
                 }}
               >
                 Keep the note
@@ -890,12 +936,12 @@ export default function Screen() {
                 style={{
                   borderRadius: brand.radius,
                   backgroundColor: TONE.danger,
-                  border: '1px solid ' + TONE.danger,
+                  border: "1px solid " + TONE.danger,
                   color: brand.backgroundColor,
                 }}
               >
                 <Icons.Trash className="mr-2 inline h-4 w-4" aria-hidden="true" />
-                {deleting ? 'Deleting…' : 'Delete note'}
+                {deleting ? "Deleting…" : "Delete note"}
               </Button>
             </div>
           </div>
@@ -910,17 +956,25 @@ export default function Screen() {
             className="np-rise pointer-events-auto flex w-full max-w-md items-center gap-3 px-4 py-3"
             style={{
               borderRadius: brand.radius,
-              backgroundColor: 'rgba(10,24,48,0.96)',
-              border: '1px solid rgba(255,255,255,0.16)',
-              boxShadow: '0 30px 70px -28px rgba(0,0,0,0.8)',
+              backgroundColor: "rgba(10,24,48,0.96)",
+              border: "1px solid rgba(255,255,255,0.16)",
+              boxShadow: "0 30px 70px -28px rgba(0,0,0,0.8)",
             }}
           >
-            {toast.kind === 'deleted' ? (
-              <Icons.Trash className="h-5 w-5 shrink-0" style={{ color: brand.neutralColor }} aria-hidden="true" />
+            {toast.kind === "deleted" ? (
+              <Icons.Trash
+                className="h-5 w-5 shrink-0"
+                style={{ color: brand.neutralColor }}
+                aria-hidden="true"
+              />
             ) : (
-              <Icons.CheckCircle className="h-5 w-5 shrink-0" style={{ color: brand.primaryColor }} aria-hidden="true" />
+              <Icons.CheckCircle
+                className="h-5 w-5 shrink-0"
+                style={{ color: brand.primaryColor }}
+                aria-hidden="true"
+              />
             )}
-            <p className="flex-1 text-sm" style={{ color: '#f2f7ff' }}>
+            <p className="flex-1 text-sm" style={{ color: "#f2f7ff" }}>
               {toast.text}
             </p>
             {toast.actionLabel ? (
@@ -933,9 +987,9 @@ export default function Screen() {
                 }}
                 className="np-focus-accent h-11 px-4 text-sm font-bold"
                 style={{
-                  borderRadius: '12px',
-                  backgroundColor: 'transparent',
-                  border: '1px solid rgba(232,121,249,0.4)',
+                  borderRadius: "12px",
+                  backgroundColor: "transparent",
+                  border: "1px solid rgba(232,121,249,0.4)",
                   color: brand.accentColor,
                 }}
               >
@@ -947,7 +1001,7 @@ export default function Screen() {
               onClick={() => setToast(null)}
               aria-label="Dismiss message"
               className="np-focus np-ghost flex h-11 w-11 items-center justify-center"
-              style={{ borderRadius: '999px', color: brand.neutralColor }}
+              style={{ borderRadius: "999px", color: brand.neutralColor }}
             >
               <Icons.X className="h-4 w-4" aria-hidden="true" />
             </button>

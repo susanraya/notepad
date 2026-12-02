@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated from the approved design under its JS runtime contract; not hand-written TypeScript.
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import React from "react";
 
 import * as UI from "@/lib/ui";
@@ -7,9 +7,8 @@ import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label, Badge, Separator, Empty } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Check, X, FileText, Clock, ArrowLeft, ArrowRight, AlertCircle, CheckCircle } = Icons;
 
 const ACCOUNT_EMAIL = "mira.okonkwo@fieldnotes.co";
@@ -67,7 +66,20 @@ const clockNow = () => {
 
 const dayStamp = () => {
   const d = new Date();
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   return d.getDate() + " " + months[d.getMonth()] + ", " + clockNow();
 };
 
@@ -105,7 +117,7 @@ export default function Screen() {
     () => () => {
       [sendTimer, queueTimer, checkTimer].forEach((r) => r.current && clearTimeout(r.current));
     },
-    []
+    [],
   );
 
   const hair = "rgba(255,255,255,0.13)";
@@ -129,7 +141,9 @@ export default function Screen() {
       return;
     }
     if (!EMAIL_RE.test(value)) {
-      setFieldError("That isn't a complete email address — check for a missing @ or a typo in the domain.");
+      setFieldError(
+        "That isn't a complete email address — check for a missing @ or a typo in the domain.",
+      );
       return;
     }
     setFieldError(null);
@@ -141,7 +155,7 @@ export default function Screen() {
         setSendError(
           "We've already sent two links to " +
             value +
-            " in the last few minutes. To keep the mailbox safe we pause for an hour — try the newest link in your inbox first."
+            " in the last few minutes. To keep the mailbox safe we pause for an hour — try the newest link in your inbox first.",
         );
         return;
       }
@@ -152,16 +166,27 @@ export default function Screen() {
       setCooldown(45);
       setRefreshed(clockNow());
       setAttempts((rows) => [
-        { id, time: dayStamp(), to: value, status: "Queued", note: "Handed to the mail provider, waiting for delivery.", fresh: true },
+        {
+          id,
+          time: dayStamp(),
+          to: value,
+          status: "Queued",
+          note: "Handed to the mail provider, waiting for delivery.",
+          fresh: true,
+        },
         ...rows,
       ]);
       queueTimer.current = setTimeout(() => {
         setAttempts((rows) =>
           rows.map((r) =>
             r.id === id
-              ? { ...r, status: "Delivered", note: "Accepted by the receiving server. Valid for " + LINK.lifetime + "." }
-              : r
-          )
+              ? {
+                  ...r,
+                  status: "Delivered",
+                  note: "Accepted by the receiving server. Valid for " + LINK.lifetime + ".",
+                }
+              : r,
+          ),
         );
         setRefreshed(clockNow());
       }, 2600);
@@ -175,7 +200,8 @@ export default function Screen() {
   }
 
   const primaryBtn = {
-    backgroundImage: "linear-gradient(100deg, " + brand.primaryColor + ", " + brand.accentColor + ")",
+    backgroundImage:
+      "linear-gradient(100deg, " + brand.primaryColor + ", " + brand.accentColor + ")",
     color: brand.backgroundColor,
     borderRadius: brand.radius,
     border: "none",
@@ -194,7 +220,11 @@ export default function Screen() {
   const seal = (tone, icon) => (
     <span className="relative inline-flex h-20 w-20 shrink-0 items-center justify-center sm:h-24 sm:w-24">
       <span className="np-ring np-anim" style={{ borderColor: tone }} aria-hidden="true" />
-      <span className="np-ring np-anim np-ring-2" style={{ borderColor: tone }} aria-hidden="true" />
+      <span
+        className="np-ring np-anim np-ring-2"
+        style={{ borderColor: tone }}
+        aria-hidden="true"
+      />
       <span
         className="relative inline-flex h-14 w-14 items-center justify-center rounded-full sm:h-16 sm:w-16"
         style={{
@@ -216,7 +246,10 @@ export default function Screen() {
         <div className="np-in flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
           {seal(brand.primaryColor, <Clock className="h-7 w-7" aria-hidden="true" />)}
           <div className="min-w-0">
-            <h2 className="text-2xl font-bold sm:text-[28px]" style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}>
+            <h2
+              className="text-2xl font-bold sm:text-[28px]"
+              style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}
+            >
               {again ? "Checking your new link…" : "Checking your verification link…"}
             </h2>
             <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed" style={{ color: muted }}>
@@ -224,7 +257,10 @@ export default function Screen() {
                 ? "Matching the link you just opened against this account."
                 : "Reading the token in the address and matching it to your account. This takes a second."}
             </p>
-            <p className="mt-4 font-mono text-[13px] tabular-nums" style={{ color: "rgba(255,255,255,0.55)" }}>
+            <p
+              className="mt-4 font-mono text-[13px] tabular-nums"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
               {LINK.purpose} · {LINK.token}…
             </p>
           </div>
@@ -238,17 +274,25 @@ export default function Screen() {
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             {seal(brand.primaryColor, <CheckCircle className="h-8 w-8" aria-hidden="true" />)}
             <div className="min-w-0">
-              <h2 className="text-2xl font-bold sm:text-[30px]" style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}>
+              <h2
+                className="text-2xl font-bold sm:text-[30px]"
+                style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}
+              >
                 Email verified
               </h2>
               <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed" style={{ color: muted }}>
-                <span style={{ color: bodyText }}>{sentTo || ACCOUNT_EMAIL}</span> is confirmed and the account is active.
-                Sign in and your notes list is waiting — it's empty until you write the first one.
+                <span style={{ color: bodyText }}>{sentTo || ACCOUNT_EMAIL}</span> is confirmed and
+                the account is active. Sign in and your notes list is waiting — it's empty until you
+                write the first one.
               </p>
             </div>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button className="h-12 w-full px-6 text-[15px] sm:w-auto" style={primaryBtn} onClick={() => navigate("sign-in")}>
+            <Button
+              className="h-12 w-full px-6 text-[15px] sm:w-auto"
+              style={primaryBtn}
+              onClick={() => navigate("sign-in")}
+            >
               Sign in to my notes
               <ArrowRight className="ml-2 inline h-4 w-4" aria-hidden="true" />
             </Button>
@@ -266,14 +310,22 @@ export default function Screen() {
         <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
           {seal(brand.accentColor, <AlertCircle className="h-7 w-7" aria-hidden="true" />)}
           <div className="min-w-0">
-            <h2 className="text-2xl font-bold sm:text-[30px]" style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}>
+            <h2
+              className="text-2xl font-bold sm:text-[30px]"
+              style={{ fontFamily: brand.fontHeading, letterSpacing: "-0.01em" }}
+            >
               This link has expired
             </h2>
             <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed" style={{ color: muted }}>
               Verification links last {LINK.lifetime}. The one you opened was sent on{" "}
-              <span className="tabular-nums" style={{ color: bodyText }}>{LINK.sentAt}</span> and closed at{" "}
-              <span className="tabular-nums" style={{ color: bodyText }}>{LINK.expiredAt}</span>. Nothing is lost — send
-              yourself a fresh one below.
+              <span className="tabular-nums" style={{ color: bodyText }}>
+                {LINK.sentAt}
+              </span>{" "}
+              and closed at{" "}
+              <span className="tabular-nums" style={{ color: bodyText }}>
+                {LINK.expiredAt}
+              </span>
+              . Nothing is lost — send yourself a fresh one below.
             </p>
           </div>
         </div>
@@ -286,7 +338,11 @@ export default function Screen() {
         <form onSubmit={handleResend} noValidate>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
-              <Label htmlFor="verify-email" className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: muted }}>
+              <Label
+                htmlFor="verify-email"
+                className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.08em]"
+                style={{ color: muted }}
+              >
                 Send the new link to
               </Label>
               <Input
@@ -324,7 +380,9 @@ export default function Screen() {
               {resend === "sending" ? (
                 <span className="np-anim np-breathe">Sending…</span>
               ) : cooldown > 0 ? (
-                <span className="tabular-nums">Resend in 0:{String(cooldown).padStart(2, "0")}</span>
+                <span className="tabular-nums">
+                  Resend in 0:{String(cooldown).padStart(2, "0")}
+                </span>
               ) : (
                 "Send a new link"
               )}
@@ -341,15 +399,21 @@ export default function Screen() {
               <span>{fieldError}</span>
             </p>
           ) : (
-            <p id="verify-email-help" className="mt-3 text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.5)" }}>
-              Registered a different address? <button
+            <p
+              id="verify-email-help"
+              className="mt-3 text-[13px] leading-relaxed"
+              style={{ color: "rgba(255,255,255,0.5)" }}
+            >
+              Registered a different address?{" "}
+              <button
                 type="button"
                 onClick={() => navigate("register")}
                 className="underline underline-offset-4 transition-colors duration-200"
                 style={{ color: brand.primaryColor }}
               >
                 Create the account again
-              </button>.
+              </button>
+              .
             </p>
           )}
         </form>
@@ -364,14 +428,21 @@ export default function Screen() {
                 borderRadius: brand.radius,
               }}
             >
-              <CheckCircle className="mt-[2px] h-5 w-5 shrink-0" style={{ color: brand.primaryColor }} aria-hidden="true" />
+              <CheckCircle
+                className="mt-[2px] h-5 w-5 shrink-0"
+                style={{ color: brand.primaryColor }}
+                aria-hidden="true"
+              />
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold" style={{ color: bodyText }}>
                   New link on its way to {sentTo}
                 </p>
-                <p className="mt-1 text-[13px] leading-relaxed tabular-nums" style={{ color: muted }}>
-                  Sent {dayStamp()} and good for {LINK.lifetime}. It usually arrives inside a minute — watch the delivery
-                  log for confirmation.
+                <p
+                  className="mt-1 text-[13px] leading-relaxed tabular-nums"
+                  style={{ color: muted }}
+                >
+                  Sent {dayStamp()} and good for {LINK.lifetime}. It usually arrives inside a minute
+                  — watch the delivery log for confirmation.
                 </p>
               </div>
             </div>
@@ -386,7 +457,11 @@ export default function Screen() {
                 borderRadius: brand.radius,
               }}
             >
-              <AlertCircle className="mt-[2px] h-5 w-5 shrink-0" style={{ color: brand.accentColor }} aria-hidden="true" />
+              <AlertCircle
+                className="mt-[2px] h-5 w-5 shrink-0"
+                style={{ color: brand.accentColor }}
+                aria-hidden="true"
+              />
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold" style={{ color: bodyText }}>
                   Too many links, too fast
@@ -450,29 +525,45 @@ export default function Screen() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full"
-        style={{ background: "radial-gradient(circle, " + brand.primaryColor + "33, transparent 68%)", filter: "blur(60px)" }}
+        style={{
+          background: "radial-gradient(circle, " + brand.primaryColor + "33, transparent 68%)",
+          filter: "blur(60px)",
+        }}
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-48 right-[-120px] h-[460px] w-[460px] rounded-full"
-        style={{ background: "radial-gradient(circle, " + brand.accentColor + "2e, transparent 68%)", filter: "blur(70px)" }}
+        style={{
+          background: "radial-gradient(circle, " + brand.accentColor + "2e, transparent 68%)",
+          filter: "blur(70px)",
+        }}
       />
 
       <div className="relative mx-auto w-full max-w-[1080px]">
         <div className="flex items-center gap-2.5">
           <span
             className="inline-flex h-8 w-8 items-center justify-center rounded-xl"
-            style={{ backgroundImage: "linear-gradient(135deg, " + brand.primaryColor + ", " + brand.accentColor + ")", color: brand.backgroundColor }}
+            style={{
+              backgroundImage:
+                "linear-gradient(135deg, " + brand.primaryColor + ", " + brand.accentColor + ")",
+              color: brand.backgroundColor,
+            }}
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="text-[15px] font-bold tracking-[0.14em] uppercase" style={{ fontFamily: brand.fontHeading }}>
+          <span
+            className="text-[15px] font-bold tracking-[0.14em] uppercase"
+            style={{ fontFamily: brand.fontHeading }}
+          >
             Notepad
           </span>
         </div>
 
         <header className="mt-10 max-w-[62ch]">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: brand.primaryColor }}>
+          <p
+            className="text-[13px] font-semibold uppercase tracking-[0.18em]"
+            style={{ color: brand.primaryColor }}
+          >
             Step 2 of 2 · Activate your account
           </p>
           <h1
@@ -482,7 +573,8 @@ export default function Screen() {
             Verify your email
           </h1>
           <p className="mt-4 text-[16px] leading-relaxed" style={{ color: muted }}>
-            Your notes stay private to this account, so we confirm the address before the first sign-in.
+            Your notes stay private to this account, so we confirm the address before the first
+            sign-in.
           </p>
         </header>
 
@@ -497,15 +589,27 @@ export default function Screen() {
 
           <div className="flex flex-col gap-6">
             <section aria-labelledby="tips-heading" className="p-6" style={cardStyle}>
-              <h2 id="tips-heading" className="text-[17px] font-bold" style={{ fontFamily: brand.fontHeading }}>
+              <h2
+                id="tips-heading"
+                className="text-[17px] font-bold"
+                style={{ fontFamily: brand.fontHeading }}
+              >
                 If it hasn't arrived
               </h2>
               <ol className="mt-4 space-y-3">
                 {TIPS.map((tip, i) => (
-                  <li key={tip} className="flex gap-3 text-[14px] leading-relaxed" style={{ color: muted }}>
+                  <li
+                    key={tip}
+                    className="flex gap-3 text-[14px] leading-relaxed"
+                    style={{ color: muted }}
+                  >
                     <span
                       className="mt-[1px] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular-nums"
-                      style={{ backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid " + hair, color: brand.primaryColor }}
+                      style={{
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                        border: "1px solid " + hair,
+                        color: brand.primaryColor,
+                      }}
                     >
                       {i + 1}
                     </span>
@@ -517,10 +621,17 @@ export default function Screen() {
 
             <section aria-labelledby="log-heading" className="p-6" style={cardStyle}>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="log-heading" className="text-[17px] font-bold" style={{ fontFamily: brand.fontHeading }}>
+                <h2
+                  id="log-heading"
+                  className="text-[17px] font-bold"
+                  style={{ fontFamily: brand.fontHeading }}
+                >
                   Delivery log
                 </h2>
-                <span className="text-[12px] font-semibold tabular-nums" style={{ color: "rgba(255,255,255,0.45)" }}>
+                <span
+                  className="text-[12px] font-semibold tabular-nums"
+                  style={{ color: "rgba(255,255,255,0.45)" }}
+                >
                   {attempts.length} sends
                 </span>
               </div>
@@ -543,7 +654,10 @@ export default function Screen() {
                         style={{ borderTop: i === 0 ? "none" : "1px solid " + hair }}
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-[13px] font-semibold tabular-nums" style={{ color: bodyText }}>
+                          <span
+                            className="text-[13px] font-semibold tabular-nums"
+                            style={{ color: bodyText }}
+                          >
                             {a.time}
                           </span>
                           <Badge
@@ -565,7 +679,11 @@ export default function Screen() {
                             {a.status}
                           </Badge>
                         </div>
-                        <p className="mt-1 truncate text-[13px]" style={{ color: bodyText }} title={a.to}>
+                        <p
+                          className="mt-1 truncate text-[13px]"
+                          style={{ color: bodyText }}
+                          title={a.to}
+                        >
                           {a.to}
                         </p>
                         <p className="mt-1 text-[12px] leading-relaxed" style={{ color: muted }}>
@@ -578,7 +696,10 @@ export default function Screen() {
               )}
 
               <div style={{ height: 1, backgroundColor: hair }} />
-              <p className="mt-3 flex items-center gap-2 text-[12px] tabular-nums" style={{ color: "rgba(255,255,255,0.45)" }}>
+              <p
+                className="mt-3 flex items-center gap-2 text-[12px] tabular-nums"
+                style={{ color: "rgba(255,255,255,0.45)" }}
+              >
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 Provider status refreshed {refreshed} · updates every 30s
               </p>
@@ -586,8 +707,13 @@ export default function Screen() {
           </div>
         </div>
 
-        <footer className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px]" style={{ color: muted }}>
-          <span>Signed up by mistake? Close the tab — unverified accounts are deleted after 7 days.</span>
+        <footer
+          className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
+          style={{ color: muted }}
+        >
+          <span>
+            Signed up by mistake? Close the tab — unverified accounts are deleted after 7 days.
+          </span>
           <button
             type="button"
             onClick={() => navigate("password-reset")}

@@ -5,7 +5,13 @@ generated route returns until it has been implemented. Every model is an ApiMode
 so its JSON uses camelCase names (app/api_model.py).
 """
 
+import re
+
+from pydantic import field_validator
+
 from app.api_model import ApiModel
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class StubResponse(ApiModel):
@@ -30,3 +36,30 @@ class UserRead(ApiModel):
     id: str
     email: str
     role: str
+
+
+class RegisterRequest(ApiModel):
+    """What the registration form submits: an email and a plaintext password.
+
+    The password is never stored as submitted (NFR-001): the route hashes it before
+    it reaches the database.
+    """
+
+    email: str
+    password: str
+
+    @field_validator("email")
+    @classmethod
+    def _well_formed(cls, value: str) -> str:
+        value = value.strip()
+        if not _EMAIL_RE.match(value):
+            raise ValueError("Enter a valid email address.")
+        return value
+
+
+class RegisterResponse(ApiModel):
+    """Confirms the new account and that it is not usable yet (AC-001)."""
+
+    id: str
+    email: str
+    message: str = "Account created. Check your email to verify it before you sign in."
