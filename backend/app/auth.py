@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.api_model import ApiModel
 from app.database import get_db
+from app.errors import EMAIL_NOT_VERIFIED, INVALID_CREDENTIALS
 from app.models import User
 
 ADMIN_ROLE = "admin"
@@ -82,6 +83,10 @@ def ensure_user(session: Session, *, email: str, password: str, role: str) -> bo
         "email": email,
         "password_hash": hash_password(password),
         "role": role,
+        # The scaffold's test kit (seed users, auth_client/admin_client, the smoke
+        # check) signs in right after creating the user: it never goes through the
+        # public /auth/register flow, so there is no separate verification step here.
+        "email_verified": True,
     }
     if _KEY_COLUMN.type.python_type is str:
         values[_KEY] = str(uuid4())
@@ -127,11 +132,22 @@ def current_user(
     return user
 
 
-@router.post("/login")
+@router.post(
+    "/login",
+    responses={
+        INVALID_CREDENTIALS.status_code: {"description": INVALID_CREDENTIALS.message},
+        EMAIL_NOT_VERIFIED.status_code: {"description": EMAIL_NOT_VERIFIED.message},
+    },
+)
 def login(body: LoginRequest, session: Annotated[Session, Depends(get_db)]) -> LoginResponse:
+    """Signs the user in (AC-007); a wrong email or password gets the same generic
+    refusal either way (AC-008, NFR-003); an unverified account is told to verify,
+    with a resend already offered by /auth/resend-verification (AC-009)."""
     user = find_user(session, body.email.strip())
     if user is None or not verify_password(body.password, user.password_hash or ""):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
+        raise HTTPException(*INVALID_CREDENTIALS)
+    if not user.email_verified:
+        raise HTTPException(*EMAIL_NOT_VERIFIED)
     return LoginResponse(token=issue_token(user))
 
 

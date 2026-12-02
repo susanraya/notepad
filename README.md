@@ -29,3 +29,9 @@ pytest            # on PostgreSQL: see TESTING.md
 ruff check .
 ruff format .
 ```
+
+Copy `.env.example` to `.env` and fill it in. `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USERNAME`, `SMTP_PASSWORD` and `EMAIL_FROM` configure the provider that
+sends verification and password-reset emails (US-002); leave `SMTP_HOST` unset
+in local dev and the email is logged instead of sent. `APP_BASE_URL` is the
+frontend origin the links in those emails point at.
